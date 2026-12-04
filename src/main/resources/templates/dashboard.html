@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>FinTrack | Expense Overview</title>
+ <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<div class="shell">
+
+ <aside class="sidebar">
+  <div class="brand">
+   <span class="brand-icon">F</span>
+   <span>fintrack<span class="dot">.</span></span>
+  </div>
+
+  <div class="workspace-label">WORKSPACE</div>
+
+  <a class="nav active" href="/">
+   <span>▦</span> Overview
+  </a>
+
+  <a class="nav" href="#transactions">
+   <span>↔</span> Transactions
+  </a>
+
+  <a class="nav" href="#add-transaction">
+   <span>＋</span> Add transaction
+  </a>
+
+  <div class="side-bottom">
+   <div class="avatar">FT</div>
+   <div>
+    <strong>Personal account</strong>
+    <small>Free workspace</small>
+   </div>
+  </div>
+ </aside>
+
+ <main class="main">
+
+  <header class="topbar">
+   <div>
+    <span class="eyebrow">YOUR FINANCES</span>
+    <h1>Overview</h1>
+   </div>
+
+   <div class="top-actions">
+                <span class="today"
+                      th:text="${#temporals.format(today, 'dd MMM yyyy')}">
+                    02 Dec 2026
+                </span>
+    <span class="profile">FT</span>
+   </div>
+  </header>
+
+  <section class="welcome">
+   <div>
+    <p class="eyebrow light">FINANCIAL SNAPSHOT</p>
+    <h2>Know where your money goes.</h2>
+    <p>A clearer view of your spending starts here.</p>
+   </div>
+
+   <div class="welcome-mark">↗</div>
+  </section>
+
+  <div th:if="${success}"
+       class="alert success"
+       th:text="${success}">
+  </div>
+
+  <div th:if="${error}"
+       class="alert error"
+       th:text="${error}">
+  </div>
+
+  <section class="stats">
+
+   <article class="stat-card balance">
+    <div class="stat-head">
+     <span>Total balance this month</span>
+     <span class="stat-icon">◈</span>
+    </div>
+
+    <div class="amount"
+         th:text="'৳ ' + ${#numbers.formatDecimal(balance,1,2)}">
+     ৳ 0.00
+    </div>
+
+    <div class="stat-foot">
+     Income minus expenses
+    </div>
+   </article>
+
+   <article class="stat-card">
+    <div class="stat-head">
+     <span>Total income</span>
+     <span class="round-icon green">↙</span>
+    </div>
+
+    <div class="amount"
+         th:text="'৳ ' + ${#numbers.formatDecimal(income,1,2)}">
+     ৳ 0.00
+    </div>
+
+    <div class="stat-foot">
+     <b class="positive">↑</b> This month
+    </div>
+   </article>
+
+   <article class="stat-card">
+    <div class="stat-head">
+     <span>Total expenses</span>
+     <span class="round-icon red">↗</span>
+    </div>
+
+    <div class="amount"
+         th:text="'৳ ' + ${#numbers.formatDecimal(expense,1,2)}">
+     ৳ 0.00
+    </div>
+
+    <div class="stat-foot">
+     <b class="negative">↓</b> This month
+    </div>
+   </article>
+
+   <article class="stat-card">
+    <div class="stat-head">
+     <span>Transactions</span>
+     <span class="round-icon purple">▤</span>
+    </div>
+
+    <div class="amount"
+         th:text="${transactions.size()}">
+     0
+    </div>
+
+    <div class="stat-foot">
+     <span th:text="${incomeCount}">0</span>
+     income ·
+     <span th:text="${expenseCount}">0</span>
+     expense
+    </div>
+   </article>
+
+  </section>
+
+  <section class="content-grid">
+
+   <article class="panel transactions" id="transactions">
+
+    <div class="panel-head">
+     <div>
+      <h3>Recent transactions</h3>
+      <p>Your latest money activity</p>
+     </div>
+
+     <span class="count"
+           th:text="${transactions.size()} + ' records'">
+                        0 records
+                    </span>
+    </div>
+
+    <div class="table-wrap">
+     <table>
+      <thead>
+      <tr>
+       <th>DESCRIPTION</th>
+       <th>CATEGORY</th>
+       <th>DATE</th>
+       <th>TYPE</th>
+       <th class="right">AMOUNT</th>
+       <th></th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+      <tr th:each="item : ${transactions}">
+
+       <td>
+        <div class="transaction-name">
+                                    <span class="transaction-symbol"
+                                          th:text="${item.type.name() == 'INCOME' ? '↙' : '↗'}">
+                                        ↗
+                                    </span>
+
+         <strong th:text="${item.description}">
+          Groceries
+         </strong>
+        </div>
+       </td>
+
+       <td>
+                                <span class="category"
+                                      th:text="${item.category}">
+                                    Food
+                                </span>
+       </td>
+
+       <td th:text="${#temporals.format(item.date, 'dd MMM yyyy')}">
+        02 Dec 2026
+       </td>
+
+       <td>
+                                <span class="type"
+                                      th:classappend="${item.type.name() == 'INCOME' ? ' income' : ' expense'}"
+                                      th:text="${item.type}">
+                                    EXPENSE
+                                </span>
+       </td>
+
+       <td class="right amount-cell"
+           th:text="${item.type.name() == 'INCOME' ? '+' : '−'} + '৳ ' + ${#numbers.formatDecimal(item.amount,1,2)}">
+        −৳ 0.00
+       </td>
+
+       <td>
+        <form th:action="@{/transactions/{id}/delete(id=${item.id})}"
+              method="post">
+
+         <button class="delete"
+                 title="Delete transaction"
+                 aria-label="Delete transaction">
+          ×
+         </button>
+
+        </form>
+       </td>
+
+      </tr>
+
+      <tr th:if="${transactions.isEmpty()}">
+       <td colspan="6" class="empty">
+        No transactions yet. Add your first transaction to get started.
+       </td>
+      </tr>
+
+      </tbody>
+     </table>
+    </div>
+
+   </article>
+
+   <article class="panel add-panel" id="add-transaction">
+
+    <div class="panel-head">
+     <div>
+      <h3>Quick add</h3>
+      <p>Record a money movement</p>
+     </div>
+
+     <span class="plus">＋</span>
+    </div>
+
+    <form th:action="@{/transactions}"
+          th:object="${transaction}"
+          method="post"
+          class="transaction-form">
+
+     <label>Description</label>
+
+     <input th:field="*{description}"
+            placeholder="e.g. Monthly salary"
+            maxlength="80"
+            required>
+
+     <label>Amount (BDT)</label>
+
+     <div class="money-input">
+      <span>৳</span>
+
+      <input th:field="*{amount}"
+             type="number"
+             min="0.01"
+             max="9999999999"
+             step="0.01"
+             placeholder="0.00"
+             required>
+     </div>
+
+     <label>Transaction type</label>
+
+     <select th:field="*{type}" required>
+      <option value="">Choose type</option>
+      <option value="INCOME">Income</option>
+      <option value="EXPENSE">Expense</option>
+     </select>
+
+     <label>Category</label>
+
+     <select th:field="*{category}" required>
+      <option value="">Choose category</option>
+      <option value="Salary">Salary</option>
+      <option value="Food">Food</option>
+      <option value="Transport">Transport</option>
+      <option value="Shopping">Shopping</option>
+      <option value="Bills">Bills</option>
+      <option value="Education">Education</option>
+      <option value="Health">Health</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Other">Other</option>
+     </select>
+
+     <label>Date</label>
+
+     <input th:field="*{date}"
+            type="date"
+            th:attr="max=${today}"
+            required>
+
+     <button class="submit" type="submit">
+      Add transaction <span>→</span>
+     </button>
+
+    </form>
+
+   </article>
+
+  </section>
+
+  <footer>
+   FinTrack <span>·</span>
+   Software Verification &amp; Testing Project
+   <span class="footer-right">
+                Built with Java + Spring Boot
+            </span>
+  </footer>
+
+ </main>
+
+</div>
+</body>
+</html>
