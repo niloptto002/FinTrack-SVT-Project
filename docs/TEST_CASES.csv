@@ -1,0 +1,16 @@
+ID,Purpose,Preconditions,Input,Expected Output,Level,Technique
+FT-01,Create income,Application running,"25000 INCOME Salary today",Transaction saved,Integration,Positive testing
+FT-02,Create expense,Application running,"120 Food EXPENSE today",Transaction saved,Integration,Positive testing
+FT-03,Reject zero amount,Application running,"0.00",Rejected,Unit,Boundary Value Analysis
+FT-04,Reject negative amount,Application running,"-10.00",Rejected,Unit,Equivalence Partitioning
+FT-05,Accept minimum amount,Application running,"0.01",Accepted by business validation,Unit,Boundary Value Analysis
+FT-06,Accept today date,Application running,Today,Accepted,Unit,Boundary Value Analysis
+FT-07,Reject future date,Application running,Tomorrow,Rejected,Unit,Boundary Value Analysis
+FT-08,Reject missing date,Application running,Null,Rejected,Unit,Negative testing
+FT-09,Reject missing type,Application running,Null,Rejected,Unit,Decision table
+FT-10,Update transaction,Existing ID,Updated fields,Updated record,Unit,White-box
+FT-11,Update unknown ID,Unknown ID,Updated fields,Exception,Unit,Negative testing
+FT-12,Delete existing,Existing ID,ID,Deleted,Unit,White-box
+FT-13,Delete unknown,Unknown ID,ID,Exception,Unit,Negative testing
+FT-14,Repository persistence,Test database,Valid entity,Entity retrieved,Integration,Integration testing
+FT-15,Dashboard endpoint,Web context,GET /,HTTP 200,Web,Black-box
